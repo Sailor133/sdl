@@ -1,5 +1,8 @@
 package ru.sysoev.sdl.utils;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+
 public class NodeUtils {
     public static String resolveNodeName() {
         try {
@@ -7,5 +10,9 @@ public class NodeUtils {
         } catch (Exception e) {
             return "unknown-node";
         }
+    }
+
+    public static String resolveNodeHost() throws UnknownHostException {
+        return InetAddress.getLocalHost().getHostAddress();
     }
 }

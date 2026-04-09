@@ -15,8 +15,7 @@ public class Command {
     private Map<String, Object> payload;
 
     public Command(CommandType commandType, UUID commandId){
-        this.commandType = commandType;
-        this.commandId = commandId;
+        this(commandType,commandId, Map.of());
     }
     public Command(CommandType commandType, UUID commandId, Map<String, Object> payload){
         this.commandType = commandType;

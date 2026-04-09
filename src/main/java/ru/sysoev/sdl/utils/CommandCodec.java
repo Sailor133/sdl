@@ -56,9 +56,11 @@ public class CommandCodec {
                     yield null;
                 }
             }
+            case "discovery" -> new Command(CommandType.DISCOVERY, UUID.randomUUID());
             case "help" ->{
                 log.info(HANDSHAKE_PATTERN);
                 log.info(SEND_PATTERN);
+                log.info("discovery");
                 yield null;
             }
             default -> {

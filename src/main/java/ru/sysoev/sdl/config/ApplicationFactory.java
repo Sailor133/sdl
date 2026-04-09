@@ -1,6 +1,7 @@
 package ru.sysoev.sdl.config;
 
 import ru.sysoev.sdl.controller.ConsoleController;
+import ru.sysoev.sdl.controller.DiscoveryController;
 import ru.sysoev.sdl.controller.TcpController;
 import ru.sysoev.sdl.dispatcher.ProtocolDispatcherFactory;
 import ru.sysoev.sdl.dispatcher.impl.ProtocolDispatcher;
@@ -28,7 +29,8 @@ public class ApplicationFactory {
 
         TcpController tcp = new TcpController(port, self, service, storageDir);
         ConsoleController console = new ConsoleController(self, service, storageDir);
+        DiscoveryController discovery = new DiscoveryController(self);
 
-        return new ApplicationContext(tcp, console);
+        return new ApplicationContext(tcp, console, discovery);
     }
 }

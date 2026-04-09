@@ -48,7 +48,9 @@ public class ConsoleController {
             if (command == null) {
                 return;
             }
-            if (currentContext == null && command.getCommandType() != CommandType.HANDSHAKE) {
+            if (currentContext == null
+                    && command.getCommandType() != CommandType.HANDSHAKE
+                    && command.getCommandType() != CommandType.DISCOVERY) {
                 log.warn("Нет соединения. Сначала handshake.");
                 return;
             }

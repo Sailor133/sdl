@@ -50,5 +50,6 @@ public class SdlApplication {
 
         context.getTcpController().start();
         context.getConsoleController().start();
+        context.getDiscoveryController().start();
     }
 }

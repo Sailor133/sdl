@@ -1,6 +1,7 @@
 package ru.sysoev.sdl.dispatcher;
 
 import ru.sysoev.sdl.dispatcher.impl.ProtocolDispatcher;
+import ru.sysoev.sdl.protocol.DiscoveryProtocol;
 import ru.sysoev.sdl.protocol.HandshakeProtocol;
 import ru.sysoev.sdl.protocol.Protocol;
 import ru.sysoev.sdl.protocol.SendProtocol;
@@ -17,6 +18,7 @@ public class ProtocolDispatcherFactory {
 
         protocols.add(new HandshakeProtocol(ackService));
         protocols.add(new SendProtocol(ackService));
+        protocols.add(new DiscoveryProtocol());
         //TODO добавлять протоколы по мере необходимости
 
         return new ProtocolDispatcher(protocols);
