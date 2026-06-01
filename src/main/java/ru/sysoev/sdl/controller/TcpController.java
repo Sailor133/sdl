@@ -1,7 +1,7 @@
 package ru.sysoev.sdl.controller;
 
 import lombok.extern.log4j.Log4j2;
-import ru.sysoev.sdl.model.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionContext;
 import ru.sysoev.sdl.model.PeerModel;
 import ru.sysoev.sdl.service.CommandProcessingService;
 
@@ -48,7 +48,6 @@ public class TcpController {
 
     private void handleConnection(Socket socket) {
         try (socket) {
-            log.info("Начало обработки соединения {}", socket.getRemoteSocketAddress());
             ConnectionContext context = ConnectionContext.init(socket, self, storageDir, false);
             processingService.processConnection(context);
         } catch (Exception e) {

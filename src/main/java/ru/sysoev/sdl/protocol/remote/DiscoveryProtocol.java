@@ -1,9 +1,10 @@
-package ru.sysoev.sdl.protocol;
+package ru.sysoev.sdl.protocol.remote;
 
 import lombok.extern.log4j.Log4j2;
 import ru.sysoev.sdl.model.Command;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionContext;
+import ru.sysoev.sdl.protocol.Protocol;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;

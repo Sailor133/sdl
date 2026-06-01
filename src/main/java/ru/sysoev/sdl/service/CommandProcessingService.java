@@ -1,10 +1,10 @@
 package ru.sysoev.sdl.service;
 
 import lombok.extern.log4j.Log4j2;
+import ru.sysoev.sdl.connection.ConnectionContext;
 import ru.sysoev.sdl.dispatcher.impl.ProtocolDispatcher;
 import ru.sysoev.sdl.model.Command;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
 import ru.sysoev.sdl.model.Direction;
 import ru.sysoev.sdl.utils.CommandCodec;
 
@@ -34,7 +34,7 @@ public class CommandProcessingService {
     }
 
     // для консоли (исходящие)
-    public void processCommand(Command command,  ConnectionContext context){
-        dispatcher.dispatch(command, context, Direction.OUTBOUND);
+    public void processCommand(Command command, ConnectionContext currentContext) {
+        dispatcher.dispatch(command, currentContext, Direction.OUTBOUND);
     }
 }

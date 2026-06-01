@@ -2,7 +2,7 @@ package ru.sysoev.sdl.service;
 
 import lombok.extern.log4j.Log4j2;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionContext;
 
 import java.io.DataOutputStream;
 import java.io.IOException;

@@ -4,6 +4,7 @@ public enum CommandType {
     HANDSHAKE,
     SEND_FILE,
     ACK,
-    REJECT,
+    CONNECTIONS,
+    RESET_CONNECTION,
     DISCOVERY
 }

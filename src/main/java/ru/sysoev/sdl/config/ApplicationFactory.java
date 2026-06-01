@@ -1,5 +1,6 @@
 package ru.sysoev.sdl.config;
 
+import ru.sysoev.sdl.connection.ConnectionManager;
 import ru.sysoev.sdl.controller.ConsoleController;
 import ru.sysoev.sdl.controller.DiscoveryController;
 import ru.sysoev.sdl.controller.TcpController;
@@ -21,14 +22,15 @@ public class ApplicationFactory {
 
         // ack
         AckService ackService = new AckService();
-
+        //connection
+        ConnectionManager connectionManager = new ConnectionManager();
         // handlers
-        ProtocolDispatcher dispatcher = ProtocolDispatcherFactory.create(ackService);
+        ProtocolDispatcher dispatcher = ProtocolDispatcherFactory.create(ackService, connectionManager);
 
         CommandProcessingService service = new CommandProcessingService(dispatcher, ackService);
 
         TcpController tcp = new TcpController(port, self, service, storageDir);
-        ConsoleController console = new ConsoleController(self, service, storageDir);
+        ConsoleController console = new ConsoleController(self, service, storageDir, connectionManager);
         DiscoveryController discovery = new DiscoveryController(self);
 
         return new ApplicationContext(tcp, console, discovery);

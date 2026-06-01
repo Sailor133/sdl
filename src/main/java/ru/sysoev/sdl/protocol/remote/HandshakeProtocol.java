@@ -1,10 +1,12 @@
-package ru.sysoev.sdl.protocol;
+package ru.sysoev.sdl.protocol.remote;
 
 import lombok.extern.log4j.Log4j2;
+import ru.sysoev.sdl.connection.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionManager;
 import ru.sysoev.sdl.model.Command;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
 import ru.sysoev.sdl.model.PeerModel;
+import ru.sysoev.sdl.protocol.Protocol;
 import ru.sysoev.sdl.service.AckService;
 
 import java.io.DataInputStream;
@@ -17,9 +19,11 @@ import java.util.UUID;
 public class HandshakeProtocol implements Protocol {
 
     private final AckService ackService;
+    private final ConnectionManager connectionManager;
 
-    public HandshakeProtocol(AckService ackService) {
+    public HandshakeProtocol(AckService ackService, ConnectionManager connectionManager) {
         this.ackService = ackService;
+        this.connectionManager = connectionManager;
     }
 
     @Override
@@ -54,7 +58,7 @@ public class HandshakeProtocol implements Protocol {
             log.debug("Отправка HANDSHAKE id={}", commandId);
             out.flush();
 
-            if(context.isOutbound()) ackService.await(commandId);
+            if (context.isOutbound()) ackService.await(commandId);
 
 
         } catch (IOException e) {
@@ -81,11 +85,13 @@ public class HandshakeProtocol implements Protocol {
             int port = in.readInt();
             context.setRemote(new PeerModel(nodeId, nodeName, port));
 
-            log.info("Прием handshake от {} с id {}", nodeName,  nodeId);
+            log.info("Прием handshake от {} с id {}", nodeName, nodeId);
 
             ackService.sendAck(context, commandId);
 
             if (!context.isOutbound()) write(context, command);
+
+            connectionManager.add(context);
         } catch (IOException e) {
             log.error("Ошибка чтения HANDSHAKE", e);
             throw new RuntimeException(e);

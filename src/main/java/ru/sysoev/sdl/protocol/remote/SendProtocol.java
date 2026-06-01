@@ -1,9 +1,10 @@
-package ru.sysoev.sdl.protocol;
+package ru.sysoev.sdl.protocol.remote;
 
 import lombok.extern.log4j.Log4j2;
 import ru.sysoev.sdl.model.Command;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionContext;
+import ru.sysoev.sdl.protocol.Protocol;
 import ru.sysoev.sdl.service.AckService;
 
 import java.io.*;
@@ -29,6 +30,10 @@ public class SendProtocol implements Protocol {
 
     @Override
     public void write(ConnectionContext context, Command command) {
+        if (context == null) {
+            log.error("Перед отправкой файлов выбери подключение");
+            return;
+        }
         DataOutputStream out = context.getOut();
 
         UUID commandId = command.getCommandId();

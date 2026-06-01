@@ -5,12 +5,12 @@
 
     <groupId>ru.sysoev</groupId>
     <artifactId>SDL</artifactId>
-    <version>0.0.2</version>
+    <version>0.1.0</version>
     <name>SDL</name>
     <description>SDL P2P SERVER</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>21</java.version>
         <lombok-version>1.18.42</lombok-version>
         <log4j-version>2.25.3</log4j-version>
         <jacksonDatabind-version>3.1.1</jacksonDatabind-version>

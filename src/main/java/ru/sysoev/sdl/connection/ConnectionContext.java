@@ -1,8 +1,9 @@
-package ru.sysoev.sdl.model;
+package ru.sysoev.sdl.connection;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import ru.sysoev.sdl.model.PeerModel;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -19,6 +20,7 @@ public class ConnectionContext {
     private final PeerModel self;
     private final Path storageDir;
     private final boolean isOutbound;
+    private final String remoteHost;
 
     private PeerModel remote;
 
@@ -28,6 +30,7 @@ public class ConnectionContext {
                 new DataOutputStream(socket.getOutputStream()),
                 self,
                 storageDir,
-                isOutbound);
+                isOutbound,
+                socket.getInetAddress().getHostAddress() );
     }
 }

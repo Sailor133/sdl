@@ -1,9 +1,10 @@
 package ru.sysoev.sdl.controller;
 
 import lombok.extern.log4j.Log4j2;
+import ru.sysoev.sdl.connection.ConnectionContext;
+import ru.sysoev.sdl.connection.ConnectionManager;
 import ru.sysoev.sdl.model.Command;
 import ru.sysoev.sdl.model.CommandType;
-import ru.sysoev.sdl.model.ConnectionContext;
 import ru.sysoev.sdl.model.PeerModel;
 import ru.sysoev.sdl.service.CommandProcessingService;
 import ru.sysoev.sdl.utils.CommandCodec;
@@ -18,13 +19,14 @@ public class ConsoleController {
     private final PeerModel selfPeep;
     private final CommandProcessingService processingService;
     private final Path storageDir;
+    private final ConnectionManager connectionManager;
 
-    private volatile ConnectionContext currentContext;
-
-    public ConsoleController(PeerModel selfPeep, CommandProcessingService processingService, Path storageDir) {
+    public ConsoleController(PeerModel selfPeep, CommandProcessingService processingService,
+                             Path storageDir, ConnectionManager connectionManager) {
         this.selfPeep = selfPeep;
         this.processingService = processingService;
         this.storageDir = storageDir;
+        this.connectionManager = connectionManager;
     }
 
     public void start() {
@@ -44,26 +46,18 @@ public class ConsoleController {
     private void dispatchCommand(String inputLine) {
         try {
             Command command = CommandCodec.parseFromConsole(inputLine);
-
             if (command == null) {
                 return;
             }
-            if (currentContext == null
-                    && command.getCommandType() != CommandType.HANDSHAKE
-                    && command.getCommandType() != CommandType.DISCOVERY) {
-                log.warn("Нет соединения. Сначала handshake.");
-                return;
-            }
-            if (currentContext == null && command.getCommandType() == CommandType.HANDSHAKE) {
-                handleHandshake(command);
-                return;
-            }
-            if (command.getCommandType() == CommandType.HANDSHAKE && currentContext != null) {
-                log.warn("Соединение уже установлено");
-                return;
+
+            ConnectionContext context;
+            if (command.getCommandType() == CommandType.HANDSHAKE) {
+                context = handleHandshake(command);
+            } else {
+                context = resolveContext(command);
             }
 
-            processingService.processCommand(command, currentContext);
+            processingService.processCommand(command, context);
         } catch (
                 Exception e) {
             log.error("Произошла ошибка {}", e.getMessage());
@@ -71,25 +65,50 @@ public class ConsoleController {
     }
 
 
-    private void handleHandshake(Command command) {
+    private ConnectionContext handleHandshake(Command command) {
         String host = (String) command.getPayload().get("host");
         int port = Integer.parseInt((String) command.getPayload().get("port"));
         try {
             Socket socket = new Socket(host, port);
-            currentContext = ConnectionContext.init(socket, selfPeep, storageDir, true);
 
+            ConnectionContext context = ConnectionContext.init(socket, selfPeep, storageDir, true);
+
+            //создаем отдельный поток под приемку в обратную сторону
             Thread reader = new Thread(() -> {
                 try {
-                    processingService.processConnection(currentContext);
+                    processingService.processConnection(context);
                 } catch (Exception e) {
                     log.error("Ошибка чтения из сокета", e);
                 }
             }, "tcp-reader");
             reader.start();
 
-            log.info("Произошло соединение с узлом {}:{}", host, port);
+            return context;
         } catch (Exception e) {
-            log.warn("Не удалось подключиться к {}:{}", host, port);
+            log.warn("Не удалось подключиться к {}:{}", host, port, e);
+            return null;
         }
+    }
+
+    private ConnectionContext resolveContext(Command command) {
+        switch (command.getCommandType()) {
+            case DISCOVERY, CONNECTIONS, RESET_CONNECTION -> {
+                return null;
+            }
+        }
+        // если есть активное — используем
+        ConnectionContext active = connectionManager.getActive();
+        if (active != null) {
+            return active;
+        }
+        // если одно соединение — берём его
+        if (connectionManager.size() == 1) {
+            return connectionManager.getAll().iterator().next();
+        }
+        // если несколько — спросить пользователя
+        if (connectionManager.size() > 1) {
+            log.warn("Сначала выбери активное соеденение");
+        }
+        return null;
     }
 }
